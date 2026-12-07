@@ -34,17 +34,26 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
-
-INSTALLED_APPS = [
+DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
+]
+
+THIRD_PARTY_APPS = [
     'rest_framework',
+    'drf_spectacular',
+]
+
+LOCAL_APPS = [
     'bitetime',
 ]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -143,6 +152,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 SIMPLE_JWT = {
@@ -151,3 +161,10 @@ SIMPLE_JWT = {
 }
 
 AUTH_USER_MODEL = 'bitetime.User'
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'BiteTime API',
+    'DESCRIPTION': 'API documentation for BiteTime backend',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
