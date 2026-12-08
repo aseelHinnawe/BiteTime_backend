@@ -17,7 +17,11 @@ class Order(models.Model):
         related_name='orders'
     )
 
-    table_number = models.PositiveIntegerField()
+    table = models.ForeignKey(
+        'bitetime.Table',
+        on_delete=models.PROTECT,
+        related_name='orders',
+    )
 
     status = models.CharField(
         max_length=10,

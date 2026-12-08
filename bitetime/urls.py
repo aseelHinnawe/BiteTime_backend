@@ -3,11 +3,13 @@ from django.urls import path
 from bitetime.views.auth import RegisterView, LoginView
 from rest_framework_simplejwt.views import TokenRefreshView
 from bitetime.views.menu_item import MenuItemListView
+from bitetime.views.order import OrderCreateView
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/login/', LoginView.as_view(), name='login'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('menu/', MenuItemListView.as_view(), name='menu-list'),
+    path('orders/', OrderCreateView.as_view(), name='order-create'),   
 ]
 
