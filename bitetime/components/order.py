@@ -1,0 +1,48 @@
+
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
+from bitetime.models import Order, Table, OrderItem
+
+
+class OrderComponent:
+
+    @staticmethod
+    def create_order(customer, table_number, items_data):
+
+        with transaction.atomic():
+
+            table = Table.objects.select_for_update().get(
+                table_number=table_number
+            )
+
+            if table.status != Table.Status.AVAILABLE:
+                raise ValidationError("Table is not available.")
+
+            order = Order.objects.create(
+                customer=customer,
+                table=table
+            )
+
+            for item_data in items_data:
+
+                menu_item = item_data['menu_item']
+
+                if not menu_item.is_available:
+                    raise ValidationError(
+                        f"{menu_item.name} is not available."
+                    )
+
+                OrderItem.objects.create(
+                    order=order,
+                    menu_item=menu_item,
+                    quantity=item_data['quantity'],
+                    unit_price_at_time=menu_item.price,
+                    special_instructions=item_data.get(
+                        'special_instructions', ''
+                    )
+                )
+
+            table.status = Table.Status.OCCUPIED
+            table.save(update_fields=['status'])
+
+        return order
