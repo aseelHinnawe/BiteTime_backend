@@ -2,11 +2,12 @@ from rest_framework.generics import CreateAPIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from bitetime.serializers.order import (
-    OrderCreateSerializer,
-    OrderSerializer
-)
-from bitetime.permissions.role_permissions import IsCustomer
+from bitetime.serializers.order import (OrderCreateSerializer,OrderSerializer,OrderStatusSerializer)
+from bitetime.permissions.role_permissions import IsCustomer, IsWaiter
+from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
+from bitetime.models import Order
+from bitetime.components.order import OrderComponent
 
 
 class OrderCreateView(CreateAPIView):
@@ -25,4 +26,25 @@ class OrderCreateView(CreateAPIView):
         return Response(
             response_serializer.data,
             status=status.HTTP_201_CREATED
+        )
+
+
+class QueueOrderView(APIView):
+
+    permission_classes = [IsAuthenticated, IsWaiter]
+
+    def patch(self, request, pk):
+
+        order = get_object_or_404(Order, pk=pk)
+
+        updated_order = OrderComponent.transition_order_status(
+            order_id=order.id,
+            new_status=Order.Status.QUEUED
+        )
+
+        serializer = OrderStatusSerializer(updated_order)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
         )
