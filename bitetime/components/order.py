@@ -46,3 +46,30 @@ class OrderComponent:
             table.save(update_fields=['status'])
 
         return order
+
+
+    @staticmethod
+    def transition_order_status(order_id, new_status):
+
+        allowed_transitions = {
+            Order.Status.PLACED: [Order.Status.QUEUED],
+            Order.Status.QUEUED: [Order.Status.IN_PREP],
+            Order.Status.IN_PREP: [Order.Status.READY],
+            Order.Status.READY: [Order.Status.SERVED],
+        }
+
+        with transaction.atomic():
+
+            order = Order.objects.select_for_update().get(
+                pk=order_id
+            )
+
+            if new_status not in allowed_transitions.get(order.status, []):
+                raise ValidationError(
+                    f"Cannot transition order from {order.status} to {new_status}."
+                )
+
+            order.status = new_status
+            order.save(update_fields=['status'])
+
+        return order
