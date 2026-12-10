@@ -2,6 +2,7 @@
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 from bitetime.models import Order, Table, OrderItem
+from django.utils import timezone
 
 
 class OrderComponent:
@@ -71,5 +72,34 @@ class OrderComponent:
 
             order.status = new_status
             order.save(update_fields=['status'])
+
+        return order
+
+
+    @staticmethod
+    def start_preparation(order_id, chef):
+
+        with transaction.atomic():
+
+            order = Order.objects.select_for_update().get(
+                pk=order_id
+            )
+
+            if order.status != Order.Status.QUEUED:
+                raise ValidationError(
+                    f"Cannot start preparation for an order with status {order.status}."
+                )
+
+            order.status = Order.Status.IN_PREP
+            order.assigned_chef = chef
+            order.prep_started_at = timezone.now()
+
+            order.save(
+                update_fields=[
+                    'status',
+                    'assigned_chef',
+                    'prep_started_at'
+                ]
+            )
 
         return order
