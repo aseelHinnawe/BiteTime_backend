@@ -1,9 +1,9 @@
 
-from django.db import transaction
+from django.db import transaction, models
 from rest_framework.exceptions import ValidationError
 from bitetime.models import Order, Table, OrderItem
 from django.utils import timezone
-
+from datetime import timedelta
 
 class OrderComponent:
 
@@ -75,6 +75,32 @@ class OrderComponent:
 
         return order
 
+    @staticmethod
+    def get_max_item_prep_time(order):
+
+        return order.items.aggregate(
+            max_prep=models.Max('menu_item__estimated_prep_minutes')
+        )['max_prep']
+
+
+    @staticmethod
+    def get_chef_backlog(chef):
+
+        active_orders = Order.objects.filter(
+            assigned_chef=chef,
+            status=Order.Status.IN_PREP,
+            estimated_ready_at__isnull=False
+        )
+
+        now = timezone.now()
+
+        remaining_times = [
+            max((order.estimated_ready_at - now).total_seconds() / 60, 0)
+            for order in active_orders
+        ]
+
+        return max(remaining_times, default=0)
+
 
     @staticmethod
     def start_preparation(order_id, chef):
@@ -90,15 +116,26 @@ class OrderComponent:
                     f"Cannot start preparation for an order with status {order.status}."
                 )
 
+            chef = chef.__class__.objects.select_for_update().get(
+                pk=chef.pk
+            )
+
+            now = timezone.now()
+            prep_minutes = OrderComponent.get_max_item_prep_time(order)
+            backlog_minutes = OrderComponent.get_chef_backlog(chef)
+            total_minutes = prep_minutes + backlog_minutes
+
             order.status = Order.Status.IN_PREP
             order.assigned_chef = chef
-            order.prep_started_at = timezone.now()
+            order.prep_started_at = now
+            order.estimated_ready_at = now + timedelta(minutes=total_minutes)
 
             order.save(
                 update_fields=[
                     'status',
                     'assigned_chef',
-                    'prep_started_at'
+                    'prep_started_at',
+                    'estimated_ready_at'
                 ]
             )
 
