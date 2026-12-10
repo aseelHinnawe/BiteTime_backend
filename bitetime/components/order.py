@@ -75,6 +75,23 @@ class OrderComponent:
 
         return order
 
+
+    @staticmethod
+    def mark_order_ready(order_id, chef):
+
+        order = Order.objects.get(pk=order_id)
+
+        if order.assigned_chef != chef:
+            raise ValidationError(
+                "You are not assigned to this order."
+            )
+
+        return OrderComponent.transition_order_status(
+            order_id=order_id,
+            new_status=Order.Status.READY
+        )
+
+
     @staticmethod
     def get_max_item_prep_time(order):
 
