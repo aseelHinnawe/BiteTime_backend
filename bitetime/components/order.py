@@ -4,9 +4,7 @@ from rest_framework.exceptions import ValidationError
 from bitetime.models import Order, Table, OrderItem
 from django.utils import timezone
 from datetime import timedelta
-import logging
-
-logger = logging.getLogger('bitetime')
+from bitetime.logging_utils import OrderLogger
 
 
 class OrderComponent:
@@ -50,14 +48,7 @@ class OrderComponent:
             table.status = Table.Status.OCCUPIED
             table.save(update_fields=['status'])
 
-        logger.info(
-                    "Order created successfully",
-                    extra={
-                        "event": "order_created",
-                        "order_id": order.id,
-                        "user_id": customer.id,
-                    }
-                )
+        OrderLogger.log_order_created(order, customer)
                 
         return order
 
@@ -92,7 +83,7 @@ class OrderComponent:
             else:
                 order.save(update_fields=['status'])
 
-        OrderComponent.log_order_status_change(
+        OrderLogger.log_order_status_changed(
             order=order,
             actor=actor,
             old_status=old_status
@@ -184,24 +175,10 @@ class OrderComponent:
                 ]
             )
 
-        OrderComponent.log_order_status_change(
+        OrderLogger.log_order_status_changed(
             order=order,
             actor=chef,
             old_status=old_status
         )
 
         return order
-
-    @staticmethod
-    def log_order_status_change(order, actor, old_status):
-
-        logger.info(
-            "Order status changed successfully",
-            extra={
-                "event": "order_status_changed",
-                "order_id": order.id,
-                "user_id": actor.id,
-                "old_status": old_status,
-                "new_status": order.status,
-            }
-        )
