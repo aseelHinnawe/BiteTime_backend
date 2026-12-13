@@ -71,7 +71,11 @@ class OrderComponent:
                 )
 
             order.status = new_status
-            order.save(update_fields=['status'])
+            if new_status == Order.Status.SERVED:
+                order.completed_at = timezone.now()
+                order.save(update_fields=['status', 'completed_at'])
+            else:
+                order.save(update_fields=['status'])
 
         return order
 
