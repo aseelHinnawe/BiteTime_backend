@@ -53,7 +53,7 @@ class OrderComponent:
 
 
     @staticmethod
-    def transition_order_status(order_id, new_status, actor):
+    def transition_order_status(order_id, new_status, actor=None, only_if_due=False):
 
         allowed_transitions = {
             Order.Status.PLACED: [Order.Status.QUEUED],
@@ -69,6 +69,14 @@ class OrderComponent:
             )
             
             old_status = order.status
+
+            if only_if_due:
+                if (
+                    order.status != Order.Status.IN_PREP
+                    or order.estimated_ready_at is None
+                    or order.estimated_ready_at > timezone.now()
+                ):
+                    return None
 
             if new_status not in allowed_transitions.get(order.status, []):
                 raise ValidationError(
