@@ -205,3 +205,15 @@ LOGGING = {
         },
     },
 }
+
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://localhost:6379/0"
+)
+
+CELERY_BEAT_SCHEDULE = {
+    "check-orders-readiness-every-30-seconds": {
+        "task": "bitetime.tasks.check_orders_readiness",
+        "schedule": timedelta(seconds=30),
+    },
+}
