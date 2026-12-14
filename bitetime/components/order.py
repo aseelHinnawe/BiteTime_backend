@@ -98,6 +98,11 @@ class OrderComponent:
             old_status=old_status
         )
 
+        if new_status == Order.Status.READY:
+            transaction.on_commit(
+                lambda: OrderNotificationService.send_ready_email(order)
+            )
+
         return order
 
 

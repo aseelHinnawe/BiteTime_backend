@@ -21,3 +21,21 @@ class OrderNotificationService:
             ),
             recipient=customer.email
         )
+
+    @staticmethod
+    def send_ready_email(order):
+
+        customer = order.customer
+
+        if not customer.email:
+            return
+
+        EmailService.send_email(
+            subject=f"Order #{order.id} is ready",
+            message=(
+                f"Hello {customer.username},\n\n"
+                f"Your order #{order.id} is ready!\n"
+                "Thank you for choosing BiteTime."
+            ),
+            recipient=customer.email
+        )
