@@ -181,7 +181,7 @@ LOGGING = {
 
     'formatters': {
         'json': {
-            '()': 'bitetime.logging_utils.JsonFormatter',
+            '()': 'bitetime.logging.formatters.JsonFormatter',
         },
     },
 

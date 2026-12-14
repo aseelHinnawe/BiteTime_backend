@@ -4,8 +4,7 @@ from rest_framework.exceptions import ValidationError
 from bitetime.models import Order, Table, OrderItem
 from django.utils import timezone
 from datetime import timedelta
-from bitetime.logging_utils import OrderLogger
-
+from bitetime.logging.order_logger import OrderLogger
 
 class OrderComponent:
 
