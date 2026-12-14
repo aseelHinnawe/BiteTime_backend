@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 from bitetime.models import Order, Table, OrderItem
 from django.utils import timezone
 from datetime import timedelta
+from bitetime.logging.order_logger import OrderLogger
 
 class OrderComponent:
 
@@ -46,11 +47,13 @@ class OrderComponent:
             table.status = Table.Status.OCCUPIED
             table.save(update_fields=['status'])
 
+        OrderLogger.log_order_created(order, customer)
+                
         return order
 
 
     @staticmethod
-    def transition_order_status(order_id, new_status):
+    def transition_order_status(order_id, new_status, actor):
 
         allowed_transitions = {
             Order.Status.PLACED: [Order.Status.QUEUED],
@@ -64,6 +67,8 @@ class OrderComponent:
             order = Order.objects.select_for_update().get(
                 pk=order_id
             )
+            
+            old_status = order.status
 
             if new_status not in allowed_transitions.get(order.status, []):
                 raise ValidationError(
@@ -76,6 +81,12 @@ class OrderComponent:
                 order.save(update_fields=['status', 'completed_at'])
             else:
                 order.save(update_fields=['status'])
+
+        OrderLogger.log_order_status_changed(
+            order=order,
+            actor=actor,
+            old_status=old_status
+        )
 
         return order
 
@@ -92,7 +103,8 @@ class OrderComponent:
 
         return OrderComponent.transition_order_status(
             order_id=order_id,
-            new_status=Order.Status.READY
+            new_status=Order.Status.READY,
+            actor=chef
         )
 
 
@@ -132,6 +144,8 @@ class OrderComponent:
                 pk=order_id
             )
 
+            old_status = order.status
+
             if order.status != Order.Status.QUEUED:
                 raise ValidationError(
                     f"Cannot start preparation for an order with status {order.status}."
@@ -159,5 +173,11 @@ class OrderComponent:
                     'estimated_ready_at'
                 ]
             )
+
+        OrderLogger.log_order_status_changed(
+            order=order,
+            actor=chef,
+            old_status=old_status
+        )
 
         return order

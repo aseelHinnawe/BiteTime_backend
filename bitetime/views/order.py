@@ -39,7 +39,8 @@ class QueueOrderView(APIView):
 
         updated_order = OrderComponent.transition_order_status(
             order_id=order.id,
-            new_status=Order.Status.QUEUED
+            new_status=Order.Status.QUEUED,
+            actor=request.user
         )
 
         serializer = OrderStatusSerializer(updated_order)
@@ -103,7 +104,8 @@ class ServeOrderView(APIView):
 
         updated_order = OrderComponent.transition_order_status(
             order_id=order.id,
-            new_status=Order.Status.SERVED
+            new_status=Order.Status.SERVED,
+            actor=request.user
         )
 
         serializer = OrderStatusSerializer(updated_order)
