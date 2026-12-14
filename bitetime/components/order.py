@@ -5,6 +5,8 @@ from bitetime.models import Order, Table, OrderItem
 from django.utils import timezone
 from datetime import timedelta
 from bitetime.logging.order_logger import OrderLogger
+from bitetime.notifications.order_notifications import OrderNotificationService
+
 
 class OrderComponent:
 
@@ -186,6 +188,10 @@ class OrderComponent:
             order=order,
             actor=chef,
             old_status=old_status
+        )
+
+        transaction.on_commit(
+            lambda: OrderNotificationService.send_preparation_email(order)
         )
 
         return order
