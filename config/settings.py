@@ -14,6 +14,9 @@ from pathlib import Path
 from datetime import timedelta
 import os
 from dotenv import load_dotenv
+from celery.schedules import crontab
+
+CELERY_TIMEZONE = "Asia/Hebron"
 
 load_dotenv()
 
@@ -222,5 +225,9 @@ CELERY_BEAT_SCHEDULE = {
     "check-orders-readiness-every-30-seconds": {
         "task": "bitetime.tasks.check_orders_readiness",
         "schedule": timedelta(seconds=30),
+    },
+    "archive-completed-orders-daily": {
+    "task": "bitetime.tasks.archive_completed_orders",
+    "schedule": crontab(hour=3, minute=0),
     },
 }
