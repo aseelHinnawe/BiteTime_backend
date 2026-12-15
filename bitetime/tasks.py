@@ -3,6 +3,7 @@ from celery import shared_task
 
 from bitetime.models import Order
 from bitetime.components.order import OrderComponent
+from bitetime.components.archive_order import ArchiveOrderComponent
 
 
 @shared_task
@@ -20,3 +21,8 @@ def check_orders_readiness():
             actor=None,
             only_if_due=True
         )
+
+
+@shared_task
+def archive_completed_orders():
+    return ArchiveOrderComponent.archive_completed_orders()
