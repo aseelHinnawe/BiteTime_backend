@@ -85,23 +85,29 @@ class OrderComponent:
                     f"Cannot transition order from {order.status} to {new_status}."
                 )
 
-            order.status = new_status
+            update_fields = ['status']
+
+            if new_status == Order.Status.READY:
+                order.ready_at = timezone.now()
+                update_fields.append('ready_at')
+
             if new_status == Order.Status.SERVED:
                 order.completed_at = timezone.now()
-                order.save(update_fields=['status', 'completed_at'])
-            else:
-                order.save(update_fields=['status'])
+                update_fields.append('completed_at')
 
-        OrderLogger.log_order_status_changed(
-            order=order,
-            actor=actor,
-            old_status=old_status
-        )
+            order.status = new_status
+            order.save(update_fields=update_fields)
 
-        if new_status == Order.Status.READY:
-            transaction.on_commit(
-                lambda: OrderNotificationService.send_ready_email(order)
+            OrderLogger.log_order_status_changed(
+                order=order,
+                actor=actor,
+                old_status=old_status
             )
+
+            if new_status == Order.Status.READY:
+                transaction.on_commit(
+                    lambda: OrderNotificationService.send_ready_email(order)
+                )
 
         return order
 
