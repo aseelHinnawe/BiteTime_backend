@@ -2,7 +2,11 @@
 from django.urls import path
 from bitetime.views.auth import RegisterView, LoginView
 from rest_framework_simplejwt.views import TokenRefreshView
-from bitetime.views.menu_item import MenuItemListView
+from bitetime.views.menu_item import (
+    MenuItemListView,
+    MenuItemCreateView,
+    MenuItemThumbnailUpdateView,
+)
 from bitetime.views.order import (
     OrderCreateView,
     QueueOrderView,
@@ -16,6 +20,8 @@ urlpatterns = [
     path('auth/login/', LoginView.as_view(), name='login'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('menu/', MenuItemListView.as_view(), name='menu-list'),
+    path('menu/create/', MenuItemCreateView.as_view(), name='menu-create'),
+    path('menu/<int:pk>/thumbnail/',MenuItemThumbnailUpdateView.as_view(),name='menu-thumbnail-update'),
     path('orders/', OrderCreateView.as_view(), name='order-create'), 
     path('orders/<int:pk>/queue/',QueueOrderView.as_view(),name='order-queue'),  
     path('orders/<int:pk>/start-prep/',StartPreparationView.as_view(),name='order-start-prep'),

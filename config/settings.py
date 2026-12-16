@@ -179,6 +179,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API documentation for BiteTime backend',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 # Logging
@@ -231,3 +232,6 @@ CELERY_BEAT_SCHEDULE = {
     "schedule": crontab(hour=3, minute=0),
     },
 }
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
