@@ -1,6 +1,7 @@
 
 from django.urls import path
 from bitetime.views.auth import RegisterView, LoginView
+from bitetime.views.user import ChefAvatarUpdateView
 from rest_framework_simplejwt.views import TokenRefreshView
 from bitetime.views.menu_item import (
     MenuItemListView,
@@ -27,5 +28,6 @@ urlpatterns = [
     path('orders/<int:pk>/start-prep/',StartPreparationView.as_view(),name='order-start-prep'),
     path('orders/<int:pk>/mark-ready/',MarkOrderReadyView.as_view(),name='order-mark-ready'),
     path('orders/<int:pk>/serve/',ServeOrderView.as_view(),name='order-serve'),
+    path('profile/avatar/',ChefAvatarUpdateView.as_view(),name='chef-avatar-update'),
 ]
 
