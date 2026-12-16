@@ -3,6 +3,7 @@ name = "bitetime-backend"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    "boto3>=1.45.1",
     "celery[redis]>=5.7.0",
     "django>=6.1.4",
     "djangorestframework>=3.18.3",
