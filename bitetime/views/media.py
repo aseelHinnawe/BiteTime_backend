@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from bitetime.components.media import MediaComponent
 from bitetime.permissions.role_permissions import IsAdmin
-from bitetime.serializers.media import MediaPresignedURLSerializer
+from bitetime.serializers.media import MediaPresignedURLSerializer, CompleteUploadSerializer
 
 
 class MediaPresignedURLView(APIView):
@@ -38,5 +38,26 @@ class MediaPresignedURLView(APIView):
                     'Content-Type': content_type,
                 },
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class CompleteUploadView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        request=CompleteUploadSerializer,
+        responses={200: None},
+    )
+    def post(self, request):
+        serializer = CompleteUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        object_key = serializer.validated_data['object_key']
+
+        MediaComponent.complete_upload(object_key)
+
+        return Response(
+            {'message': 'File uploaded successfully.'},
             status=status.HTTP_200_OK,
         )
