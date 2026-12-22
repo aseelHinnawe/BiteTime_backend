@@ -2,7 +2,7 @@
 from pathlib import Path
 from uuid import uuid4
 
-from common.services.minio import MinioService
+from common.services.storage import StorageService
 from bitetime.models import PresignedUpload
 from django.utils import timezone
 from datetime import timedelta
@@ -24,7 +24,7 @@ class MediaComponent:
 
         object_key = f'{folder}/{uuid4().hex}{extension}'
 
-        upload_url = MinioService.generate_presigned_upload_url(
+        upload_url = StorageService.generate_presigned_upload_url(
             object_key=object_key,
             content_type=content_type,
         )
@@ -52,7 +52,7 @@ class MediaComponent:
         except PresignedUpload.DoesNotExist:
             raise ValidationError('Invalid or already completed upload.')
 
-        if not MinioService.check_object_exists(object_key):
+        if not StorageService.check_object_exists(object_key):
             raise ValidationError('File was not found in MinIO.')
 
         upload.status = PresignedUpload.Status.COMPLETED
@@ -69,7 +69,7 @@ class MediaComponent:
         completed_uploads = 0
 
         for upload in expired_uploads:
-            if MinioService.check_object_exists(upload.object_key):
+            if StorageService.check_object_exists(upload.object_key):
                 upload.status = PresignedUpload.Status.COMPLETED
                 upload.save(update_fields=['status'])
                 completed_uploads += 1

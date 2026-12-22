@@ -6,7 +6,7 @@ from botocore.exceptions import ClientError
 
 
 
-class MinioService:
+class StorageService:
 
     @staticmethod
     def get_client():
@@ -24,7 +24,7 @@ class MinioService:
 
     @staticmethod
     def generate_presigned_upload_url(object_key, content_type):
-        client = MinioService.get_client()
+        client = StorageService.get_client()
 
         return client.generate_presigned_url(
             ClientMethod='put_object',
@@ -38,7 +38,7 @@ class MinioService:
 
     @staticmethod
     def check_object_exists(object_key):
-        client = MinioService.get_client()
+        client = StorageService.get_client()
 
         try:
             client.head_object(
@@ -55,7 +55,7 @@ class MinioService:
 
     @staticmethod
     def delete_object(object_key):
-        client = MinioService.get_client()
+        client = StorageService.get_client()
 
         client.delete_object(
             Bucket=settings.MINIO_BUCKET_NAME,
