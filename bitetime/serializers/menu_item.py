@@ -13,6 +13,7 @@ class MenuItemSerializer(serializers.ModelSerializer):
             'estimated_prep_minutes',
             'is_available',
             'allergen_tags',
+            'thumbnail',
         ]
         read_only_fields = ['id']
 
@@ -31,3 +32,23 @@ class MenuItemSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+class MenuItemThumbnailSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = MenuItem
+        fields = ['thumbnail']
+
+    def update(self, instance, validated_data):
+        old_thumbnail_name = instance.thumbnail.name if instance.thumbnail else None
+
+        instance = super().update(instance, validated_data)
+
+        new_thumbnail_name = instance.thumbnail.name if instance.thumbnail else None
+
+        if old_thumbnail_name and old_thumbnail_name != new_thumbnail_name:
+            instance.thumbnail.storage.delete(old_thumbnail_name)
+
+        return instance
+    

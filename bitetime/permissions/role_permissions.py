@@ -3,19 +3,31 @@ from rest_framework.permissions import BasePermission
 
 class IsCustomer(BasePermission):
     def has_permission(self, request, view):
-        return request.user.role == 'CUSTOMER'
+        return (
+            request.user.is_authenticated
+            and request.user.role == 'CUSTOMER'
+        )
 
 
 class IsWaiter(BasePermission):
     def has_permission(self, request, view):
-        return request.user.role == 'WAITER'
+        return (
+            request.user.is_authenticated
+            and request.user.role == 'WAITER'
+        )
 
 
 class IsChef(BasePermission):
     def has_permission(self, request, view):
-        return request.user.role == 'CHEF'
+        return (
+            request.user.is_authenticated
+            and request.user.role == 'CHEF'
+        )
 
 
 class IsAdmin(BasePermission):
     def has_permission(self, request, view):
-        return request.user.role == 'ADMIN'
+        return (
+            request.user.is_authenticated
+            and request.user.role == 'ADMIN'
+        )
