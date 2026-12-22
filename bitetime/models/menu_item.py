@@ -21,5 +21,11 @@ class MenuItem(models.Model):
         blank=True
     )
 
+    thumbnail = models.ImageField(
+    upload_to='menu_items/thumbnails/',
+    blank=True,
+    null=True
+)
+
     def __str__(self):
         return self.name

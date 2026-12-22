@@ -23,7 +23,8 @@ class OrderLogger:
             extra={
                 "event": "order_status_changed",
                 "order_id": order.id,
-                "user_id": actor.id,
+                "user_id": actor.id if actor else None,
+                "actor_type": "user" if actor else "system",
                 "old_status": old_status,
                 "new_status": order.status,
             }
