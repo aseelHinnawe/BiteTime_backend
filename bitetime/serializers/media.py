@@ -41,3 +41,13 @@ class MediaPresignedURLSerializer(serializers.Serializer):
             })
 
         return attrs
+
+
+class CompleteUploadSerializer(serializers.Serializer):
+    object_key = serializers.CharField(max_length=500)
+
+    def validate_object_key(self, value):
+        if value.startswith('/') or '..' in value.split('/'):
+            raise serializers.ValidationError('Invalid object key.')
+
+        return value

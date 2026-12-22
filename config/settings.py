@@ -231,6 +231,10 @@ CELERY_BEAT_SCHEDULE = {
     "task": "bitetime.tasks.archive_completed_orders",
     "schedule": crontab(hour=3, minute=0),
     },
+    "cleanup-expired-uploads-daily": {
+    "task": "bitetime.tasks.cleanup_expired_uploads",
+    "schedule": crontab(hour=3, minute=0)
+    },
 }
 
 MEDIA_URL = '/media/'
