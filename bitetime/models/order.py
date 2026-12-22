@@ -17,7 +17,20 @@ class Order(models.Model):
         related_name='orders'
     )
 
-    table_number = models.PositiveIntegerField()
+    assigned_chef = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_orders',
+        limit_choices_to={'role': 'CHEF'}
+    )
+
+    table = models.ForeignKey(
+        'bitetime.Table',
+        on_delete=models.PROTECT,
+        related_name='orders',
+    )
 
     status = models.CharField(
         max_length=10,
@@ -36,6 +49,8 @@ class Order(models.Model):
         null=True,
         blank=True
     )
+
+    ready_at = models.DateTimeField(null=True, blank=True)
 
     completed_at = models.DateTimeField(
         null=True,

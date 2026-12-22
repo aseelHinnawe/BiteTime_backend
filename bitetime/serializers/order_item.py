@@ -3,6 +3,7 @@ from bitetime.models import OrderItem
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    item_total = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
@@ -11,9 +12,13 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'menu_item',
             'quantity',
             'unit_price_at_time',
+            'item_total',
             'special_instructions',
         ]
-        read_only_fields = ['id', 'unit_price_at_time']
+        read_only_fields = ['id', 'unit_price_at_time','item_total']
+
+    def get_item_total(self, obj):
+        return obj.unit_price_at_time * obj.quantity
 
     def validate_quantity(self, value):
         if value <= 0:
