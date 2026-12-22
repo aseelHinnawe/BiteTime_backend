@@ -50,6 +50,8 @@ class Order(models.Model):
         blank=True
     )
 
+    ready_at = models.DateTimeField(null=True, blank=True)
+
     completed_at = models.DateTimeField(
         null=True,
         blank=True
