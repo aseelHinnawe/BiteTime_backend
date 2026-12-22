@@ -179,6 +179,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API documentation for BiteTime backend',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 # Logging
@@ -230,4 +231,32 @@ CELERY_BEAT_SCHEDULE = {
     "task": "bitetime.tasks.archive_completed_orders",
     "schedule": crontab(hour=3, minute=0),
     },
+    "cleanup-expired-uploads-daily": {
+    "task": "bitetime.tasks.cleanup_expired_uploads",
+    "schedule": crontab(hour=3, minute=0)
+    },
 }
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# MinIO Configuration
+MINIO_ENDPOINT_URL = os.getenv(
+    'MINIO_ENDPOINT_URL',
+    'http://localhost:9000'
+)
+
+MINIO_ACCESS_KEY = os.getenv('MINIO_ACCESS_KEY')
+MINIO_SECRET_KEY = os.getenv('MINIO_SECRET_KEY')
+
+MINIO_BUCKET_NAME = os.getenv(
+    'MINIO_BUCKET_NAME',
+    'bitetime-heavy-assets'
+)
+
+MINIO_REGION = os.getenv('MINIO_REGION', 'us-east-1')
+
+MINIO_PRESIGNED_URL_EXPIRY = int(
+    os.getenv('MINIO_PRESIGNED_URL_EXPIRY', '300')
+)
