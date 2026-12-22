@@ -15,6 +15,9 @@ from bitetime.views.order import (
     MarkOrderReadyView,
     ServeOrderView
 )
+from bitetime.views.media import MediaPresignedURLView, CompleteUploadView
+from bitetime.views.admin import ChangeUserRoleView
+
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='register'),
@@ -29,5 +32,8 @@ urlpatterns = [
     path('orders/<int:pk>/mark-ready/',MarkOrderReadyView.as_view(),name='order-mark-ready'),
     path('orders/<int:pk>/serve/',ServeOrderView.as_view(),name='order-serve'),
     path('profile/avatar/',ChefAvatarUpdateView.as_view(),name='chef-avatar-update'),
+    path('media/presigned-url/',MediaPresignedURLView.as_view(),name='media-presigned-url'),
+    path('media/complete-upload/',CompleteUploadView.as_view(),name='media-complete-upload',),
+    path('admin/users/<int:pk>/role/',ChangeUserRoleView.as_view(),name='change-user-role'),
 ]
 
