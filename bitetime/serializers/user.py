@@ -20,3 +20,18 @@ class ChefAvatarSerializer(serializers.ModelSerializer):
             instance.avatar.storage.delete(old_avatar_name)
 
         return instance
+
+
+class ChangeUserRoleSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ['role']
+
+    def validate_role(self, value):
+        if value not in User.Role.values:
+            raise serializers.ValidationError(
+                'Invalid user role.'
+            )
+
+        return value
