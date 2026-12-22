@@ -91,3 +91,10 @@ class OrderCreateSerializer(serializers.Serializer):
             table_number=validated_data['table_number'],
             items_data=validated_data['items']
     ) 
+
+
+class OrderStatusSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Order
+        fields = ['id', 'status']
