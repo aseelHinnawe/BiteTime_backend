@@ -39,7 +39,8 @@ class QueueOrderView(APIView):
 
         updated_order = OrderComponent.transition_order_status(
             order_id=order.id,
-            new_status=Order.Status.QUEUED
+            new_status=Order.Status.QUEUED,
+            actor=request.user
         )
 
         serializer = OrderStatusSerializer(updated_order)
@@ -61,6 +62,50 @@ class StartPreparationView(APIView):
         updated_order = OrderComponent.start_preparation(
             order_id=order.id,
             chef=request.user
+        )
+
+        serializer = OrderStatusSerializer(updated_order)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+class MarkOrderReadyView(APIView):
+
+    permission_classes = [IsAuthenticated, IsChef]
+
+    def patch(self, request, pk):
+
+        order = get_object_or_404(Order, pk=pk)
+
+        updated_order = OrderComponent.mark_order_ready(
+            order_id=order.id,
+            chef=request.user
+        )
+
+        serializer = OrderStatusSerializer(updated_order)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+
+
+class ServeOrderView(APIView):
+
+    permission_classes = [IsAuthenticated, IsWaiter]
+
+    def patch(self, request, pk):
+
+        order = get_object_or_404(Order, pk=pk)
+
+        updated_order = OrderComponent.transition_order_status(
+            order_id=order.id,
+            new_status=Order.Status.SERVED,
+            actor=request.user
         )
 
         serializer = OrderStatusSerializer(updated_order)
